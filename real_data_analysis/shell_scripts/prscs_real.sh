@@ -1,0 +1,25 @@
+#!/bin/bash
+
+#SBATCH --job-name=prscs
+#SBATCH -p general
+#SBATCH --cpus-per-task=22
+#SBATCH --time=08:00:00
+#SBATCH --mem=70000
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=user@email
+#SBATCH --array=1-7
+
+module purge
+module load r/4.5.0
+module load intel/2025.0.1
+
+export R_LIBS_USER=/path/to/project/R_packages/R-4.5.0-MKL
+
+R_SCRIPT=$1
+
+/home/user/R-4.5.0/bin/R \
+  --vanilla \
+  --args ${SLURM_ARRAY_TASK_ID} \
+  < "${R_SCRIPT}" \
+  > "${R_SCRIPT}.${SLURM_ARRAY_TASK_ID}.out" \
+  2> "${R_SCRIPT}.${SLURM_ARRAY_TASK_ID}.err"
